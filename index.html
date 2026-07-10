@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grile — Introducere în Teoria Asistenței Sociale</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --text:#1a2433; --muted:#5b6878;
+    --accent:#1f4e79; --accent-light:#eaf1f8;
+    --ok:#1e7a3c; --ok-bg:#e8f5ec; --bad:#b3261e; --bad-bg:#fdecea;
+    --border:#d6dee8;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:Verdana, "Segoe UI", Arial, sans-serif;
+    background:var(--bg); color:var(--text);
+    font-size:17px; line-height:1.65;
+    padding:16px; min-height:100vh;
+  }
+  .wrap{max-width:760px; margin:0 auto;}
+  header{text-align:center; margin:18px 0 22px;}
+  header h1{font-size:1.35em; color:var(--accent); line-height:1.4;}
+  header p{color:var(--muted); font-size:.92em; margin-top:6px;}
+  .card{
+    background:var(--card); border:1px solid var(--border);
+    border-radius:14px; padding:26px; margin-bottom:16px;
+    box-shadow:0 1px 4px rgba(20,40,70,.06);
+  }
+  /* progress */
+  .topbar{display:flex; justify-content:space-between; align-items:center;
+    font-size:.9em; color:var(--muted); margin-bottom:10px; gap:10px; flex-wrap:wrap;}
+  .pbar{height:10px; background:#e2e8f0; border-radius:6px; overflow:hidden; margin-bottom:22px;}
+  .pfill{height:100%; background:var(--accent); width:0%; transition:width .3s;}
+  .tema-tag{
+    display:inline-block; background:var(--accent-light); color:var(--accent);
+    font-size:.82em; font-weight:bold; padding:4px 12px; border-radius:20px; margin-bottom:14px;
+  }
+  .qtext{font-size:1.12em; font-weight:bold; margin-bottom:20px; line-height:1.55;}
+  .opt{
+    display:block; width:100%; text-align:left;
+    background:var(--card); color:var(--text);
+    border:2px solid var(--border); border-radius:10px;
+    padding:14px 16px; margin-bottom:12px;
+    font:inherit; font-size:1em; line-height:1.5; cursor:pointer;
+    transition:border-color .15s, background .15s;
+  }
+  .opt:hover:not(:disabled){border-color:var(--accent); background:var(--accent-light);}
+  .opt:focus-visible{outline:3px solid var(--accent); outline-offset:2px;}
+  .opt:disabled{cursor:default; opacity:.92;}
+  .opt .key{
+    display:inline-block; min-width:1.6em; text-align:center;
+    background:#e8edf3; border-radius:6px; margin-right:10px;
+    font-weight:bold; color:var(--muted); font-size:.9em; padding:1px 4px;
+  }
+  .opt.correct{border-color:var(--ok); background:var(--ok-bg);}
+  .opt.wrong{border-color:var(--bad); background:var(--bad-bg);}
+  .feedback{border-radius:10px; padding:18px; margin-top:6px; display:none;}
+  .feedback.ok{display:block; background:var(--ok-bg); border:1.5px solid var(--ok);}
+  .feedback.bad{display:block; background:var(--bad-bg); border:1.5px solid var(--bad);}
+  .feedback h3{font-size:1.02em; margin-bottom:8px;}
+  .feedback.ok h3{color:var(--ok);}
+  .feedback.bad h3{color:var(--bad);}
+  .feedback .ctx{margin-top:8px; color:var(--text);}
+  .nav{display:flex; gap:12px; margin-top:18px; flex-wrap:wrap;}
+  .btn{
+    font:inherit; font-size:1em; font-weight:bold;
+    background:var(--accent); color:#fff; border:none; border-radius:10px;
+    padding:13px 26px; cursor:pointer;
+  }
+  .btn:hover{background:#173c5e;}
+  .btn:focus-visible{outline:3px solid #173c5e; outline-offset:2px;}
+  .btn.secondary{background:#fff; color:var(--accent); border:2px solid var(--accent);}
+  .btn.secondary:hover{background:var(--accent-light);}
+  .hidden{display:none !important;}
+  /* start screen */
+  .tema-pick{display:grid; grid-template-columns:1fr; gap:10px; margin:18px 0;}
+  @media(min-width:560px){.tema-pick{grid-template-columns:1fr 1fr;}}
+  .tema-pick label{
+    display:flex; align-items:flex-start; gap:10px;
+    border:2px solid var(--border); border-radius:10px; padding:12px 14px; cursor:pointer;
+    font-size:.95em; line-height:1.4;
+  }
+  .tema-pick label:hover{border-color:var(--accent);}
+  .tema-pick input{width:20px; height:20px; margin-top:2px; flex-shrink:0; accent-color:var(--accent);}
+  .note{color:var(--muted); font-size:.9em; margin-top:12px;}
+  /* results */
+  .score-big{font-size:2.4em; font-weight:bold; color:var(--accent); text-align:center; margin:10px 0;}
+  .score-msg{text-align:center; margin-bottom:18px;}
+  .tema-scores{margin-top:10px;}
+  .tema-scores div{padding:8px 4px; border-bottom:1px solid var(--border); font-size:.95em;
+    display:flex; justify-content:space-between; gap:8px;}
+  footer{text-align:center; color:var(--muted); font-size:.82em; margin:26px 0 10px; line-height:1.5;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Grile de studiu — Introducere în Teoria Asistenței Sociale</h1>
+    <p>100 de întrebări după temele din Malcolm Payne, <em>Teoria modernă a asistenței sociale</em></p>
+  </header>
+
+  <!-- START -->
+  <div class="card" id="startScreen">
+    <p><strong>Cum funcționează:</strong> primești câte o întrebare, alegi un răspuns și afli imediat dacă este corect, cu o explicație scurtă — indiferent dacă ai răspuns bine sau nu.</p>
+    <p class="note">Poți răspunde cu mouse-ul sau cu tastele <strong>1–4</strong>. Treci mai departe cu <strong>Enter</strong> sau cu butonul „Următoarea”. Progresul se salvează automat în browser, deci poți face pauze oricând.</p>
+    <div class="tema-pick" id="temaPick"></div>
+    <div class="nav">
+      <button class="btn" id="btnStart">Începe testul</button>
+      <button class="btn secondary" id="btnAll">Selectează toate temele</button>
+    </div>
+    <p class="note hidden" id="resumeNote"></p>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="hidden" id="quizScreen">
+    <div class="topbar">
+      <span id="qCount"></span>
+      <span id="scoreLive"></span>
+    </div>
+    <div class="pbar"><div class="pfill" id="pfill"></div></div>
+    <div class="card">
+      <span class="tema-tag" id="temaTag"></span>
+      <div class="qtext" id="qText"></div>
+      <div id="opts"></div>
+      <div class="feedback" id="feedback" role="status" aria-live="polite">
+        <h3 id="fbTitle"></h3>
+        <div id="fbCorrect"></div>
+        <div class="ctx" id="fbCtx"></div>
+      </div>
+      <div class="nav">
+        <button class="btn hidden" id="btnNext">Următoarea întrebare →</button>
+        <button class="btn secondary" id="btnQuit">Închide sesiunea</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="card hidden" id="endScreen">
+    <h2 style="color:var(--accent); text-align:center;">Rezultat</h2>
+    <div class="score-big" id="finalScore"></div>
+    <div class="score-msg" id="finalMsg"></div>
+    <div class="tema-scores" id="temaScores"></div>
+    <div class="nav" style="justify-content:center; margin-top:22px;">
+      <button class="btn" id="btnRetryWrong">Reia doar greșelile</button>
+      <button class="btn secondary" id="btnRestart">De la capăt</button>
+    </div>
+  </div>
+
+  <footer>Material de studiu personal. Temele urmează ghidurile de studiu după Malcolm Payne, „Teoria modernă a asistenței sociale”.</footer>
+</div>
+
+<script>
+// Tema 1 (13) + Tema 2 (13)
+const Q1 = [
+{t:1,q:"Cum vede Malcolm Payne relația dintre teorie și practică în asistența socială?",opts:["Teoria este un set de rețete care spun automat ce trebuie făcut","O relație dinamică, reflexivă și social construită, în care teoria și practica se influențează reciproc","Practica este singura importantă, teoria fiind doar pentru examene","Teoria și practica sunt două lumi complet separate"],c:1,why:"La Payne, teoria informează practica, iar practica testează, adaptează și transformă teoria. Nu este o aplicare mecanică: situațiile reale sunt complexe, încărcate de valori, contexte instituționale și relații de putere."},
+{t:1,q:"De ce spune Payne că teoria NU poate fi aplicată mecanic în practică?",opts:["Pentru că teoriile sunt prea vechi pentru cazurile moderne","Pentru că practicienii nu au timp să citească teorie","Pentru că situațiile de viață sunt complexe, oamenii interpretează diferit problemele, iar instituțiile, valorile și politicile impun limite","Pentru că teoria este întotdeauna greșită în practică"],c:2,why:"Teoria este un ghid de gândire, nu un algoritm. Nu poți deduce logic și complet ce trebuie făcut într-un caz doar pornind de la teorie — intervenția depinde de context, client, valori și feedback."},
+{t:1,q:"Ce înseamnă „selecția” teoriilor la Payne?",opts:["Alegerea unei teorii sau a unui model care pare cel mai potrivit pentru o situație, un tip de problemă sau o etapă a intervenției","Eliminarea teoriilor vechi din literatura de specialitate","Combinarea tuturor teoriilor disponibile într-una singură","Alegerea teoriei preferate de instituție, indiferent de caz"],c:0,why:"Selecția presupune compararea teoriilor și o decizie informată: ce problemă este prioritară, ce vrea clientul, ce explică cel mai bine situația, ce dovezi există și ce riscuri implică alegerea."},
+{t:1,q:"Ce este eclectismul în folosirea teoriilor?",opts:["Refuzul oricărei teorii formale","Combinarea unor idei, concepte sau tehnici din mai multe teorii","Aplicarea strictă a unei singure teorii în toate cazurile","Folosirea exclusivă a teoriilor bazate pe dovezi"],c:1,why:"Payne observă că teoriile sunt rareori folosite în formă pură. Eclectismul este util doar dacă este coerent, argumentat și reflexiv — altfel devine improvizație bazată pe preferințe personale."},
+{t:1,q:"Când devine eclectismul problematic, după Payne?",opts:["Când combină idei din mai mult de două teorii","Când este folosit de practicieni cu experiență","Când este necoerent, nejustificat sau bazat doar pe preferințele personale ale practicianului","Când este folosit în situații de criză"],c:2,why:"Eclectismul bun combină idei compatibile, păstrează coerența intervenției și explică de ce se folosește fiecare element. Eclectismul slab amestecă tehnici fără logică și este greu de justificat profesional."},
+{t:1,q:"Care este poziția lui Payne față de practica bazată pe dovezi (evidence-based practice)?",opts:["O respinge complet, fiind incompatibilă cu asistența socială","O consideră singura bază legitimă a practicii","O consideră valoroasă, dar insuficientă: dovezile trebuie folosite reflexiv, împreună cu judecata profesională, valorile și participarea clientului","O consideră utilă doar în medicină"],c:2,why:"Payne nu respinge dovezile, dar arată că cercetarea poate fi făcută pe populații diferite de cazul concret, intervențiile sociale sunt greu de izolat experimental, iar valorile și drepturile nu pot fi reduse la măsurători tehnice."},
+{t:1,q:"Ce este „cunoașterea procesuală” în relația teorie–practică?",opts:["Memorarea proceselor legale ale instituției","Gândirea practică pas cu pas: observare, ipoteze, evaluarea riscurilor, negocierea obiectivelor, alegerea și ajustarea intervenției","Cunoașterea istoriei teoriilor asistenței sociale","Un tip de cercetare academică longitudinală"],c:1,why:"Cunoașterea procesuală este o cunoaștere aplicată, nu doar teoretică: practicianul nu doar „știe teorii”, ci gândește într-un proces practic continuu, punând întrebări în loc să eticheteze."},
+{t:1,q:"Care este diferența dintre reflecție și reflexivitate?",opts:["Sunt sinonime perfecte în teoria lui Payne","Reflecția înseamnă a învăța din experiența profesională; reflexivitatea merge mai departe și cere practicianului să observe propriul rol și rolul instituției în definirea situației","Reflecția este pentru studenți, reflexivitatea pentru profesioniști","Reflexivitatea are loc doar în timpul intervenției, reflecția doar după"],c:1,why:"Reflecția analizează experiența pentru a îmbunătăți practica. Reflexivitatea întreabă: cum particip eu și instituția la construirea situației? Cine definește „problema”? Practicianul nu este un observator exterior."},
+{t:1,q:"Ce presupune „reflecția în acțiune”?",opts:["Analizarea cazului în supervizare, la o săptămână după intervenție","Ajustarea gândirii și comportamentului în timpul intervenției — de exemplu, schimbarea ritmului discuției când clientul devine defensiv","Scrierea unui raport detaliat la finalul cazului","Reflectarea asupra carierei profesionale"],c:1,why:"Reflecția în acțiune are loc în timpul intervenției (observ, reformulez, verific), spre deosebire de reflecția asupra acțiunii, care are loc după (analizez ce a funcționat, discut în supervizare)."},
+{t:1,q:"Ce presupune gândirea critică în asistența socială, la Payne?",opts:["Criticarea colegilor care folosesc alte teorii","A judeca sever comportamentul clienților","Chestionarea presupunerilor și a explicațiilor dominante: cine beneficiază de o interpretare, ce alternative sunt ignorate, ce rol au sărăcia și discriminarea","Respingerea oricărei teorii formale"],c:2,why:"Gândirea critică întreabă de ce considerăm o situație o problemă, cine definește problema și ce raporturi de putere sunt implicate. Reflecția critică adaugă analiza structurilor sociale și a inegalităților."},
+{t:1,q:"De ce spune Payne că teoriile asistenței sociale au o dimensiune politică?",opts:["Pentru că sunt scrise de politicieni","Pentru că fiecare teorie influențează ce este considerat problemă, cine este responsabil, ce rol au statul și clientul — alegerea teoriei este și o alegere de valori","Pentru că sunt finanțate de partide politice","Pentru că se schimbă la fiecare ciclu electoral"],c:1,why:"O abordare individualizantă pune accent pe adaptarea clientului; una critică, pe schimbarea condițiilor sociale; una empowerment, pe participare și control al clientului. Teoriile nu sunt neutre politic."},
+{t:1,q:"Care este diferența dintre teoriile formale și cele informale?",opts:["Teoriile formale sunt formulate academic și pot fi criticate și comparate; cele informale vin din experiență, cultură profesională sau intuiție","Teoriile formale sunt cele aprobate de guvern","Teoriile informale sunt întotdeauna mai bune, fiind bazate pe practică","Nu există teorii informale în asistența socială"],c:0,why:"Practicienii au adesea „teorii” despre oameni, familii sau risc fără a le numi teorie. Riscul teoriilor informale este că pot reproduce prejudecăți neverificate; practicianul matur le pune în dialog cu teoria formală."},
+{t:1,q:"Ce riscă practica fără teorie explicită, după Payne?",opts:["Nimic — practica pură este neutră și obiectivă","Se bazează adesea pe teorii informale, norme instituționale sau prejudecăți, devenind greu de justificat profesional","Devine automat ilegală","Devine prea academică"],c:1,why:"Practica fără teorie explicită nu este „pur practică”. Fără un cadru teoretic, deciziile depind excesiv de preferințe personale și nu pot fi explicate față de client, instituție, profesie și societate (accountability)."},
+{t:2,q:"Pe ce pune accent perspectiva psihodinamică în asistența socială?",opts:["Pe comportamentele observabile și măsurabile","Pe distribuirea resurselor materiale","Pe viața emoțională, conflictele interne, mecanismele de apărare și felul în care experiențele relaționale anterioare influențează relațiile actuale","Pe organizarea comunitară și acțiunea colectivă"],c:2,why:"Psihodinamica întreabă ce simte persoana, ce pierderi sau relații anterioare influențează reacția prezentă și cum poate relația profesională să devină un spațiu sigur pentru înțelegere și schimbare."},
+{t:2,q:"Cum interpretează perspectiva psihodinamică un comportament aparent irațional (ex.: o persoană respinge ajutorul deși are nevoie de el)?",opts:["Ca dovadă că persoana nu vrea să coopereze","Ca semn că trebuie închis cazul","Ca un comportament care are sens: poate exprima o teamă, o pierdere, un conflict sau o experiență relațională care se activează în acel moment","Ca o problemă pur administrativă"],c:2,why:"Una dintre contribuțiile importante ale psihodinamicii este că oferă un limbaj pentru situațiile în care oamenii par să acționeze împotriva propriului interes — comportamentul are sens, chiar când pare irațional."},
+{t:2,q:"Ce este transferul?",opts:["Trimiterea cazului către alt serviciu social","Aducerea în relația cu practicianul a unor sentimente și așteptări formate în relații anterioare","Transferul de bani către client","Reacția emoțională a practicianului față de client"],c:1,why:"Clientul poate reacționa față de asistentul social ca față de o figură parentală, de autoritate sau de respingere. Observarea transferului ajută la înțelegerea tiparelor relaționale ale clientului."},
+{t:2,q:"Ce este contratransferul?",opts:["Reacțiile emoționale ale practicianului față de client","Refuzul clientului de a colabora","Un mecanism de apărare al clientului","Transferul cazului înapoi la primul asistent social"],c:0,why:"Contratransferul poate oferi informații despre impactul relațional al clientului asupra altora și este util pentru reflecția profesională: „Mă simt împins să salvez, să controlez, să resping?”"},
+{t:2,q:"Ce sunt mecanismele de apărare?",opts:["Proceduri legale de protecție a asistentului social","Strategii psihologice prin care persoana se protejează de emoții dureroase","Tehnici de autoapărare fizică","Regulamente instituționale de siguranță"],c:1,why:"Practicianul trebuie să le observe fără să le atace brutal. Rezistența clientului, de exemplu, nu este simplă „necooperare” — poate fi o formă de protecție față de teme dureroase sau amenințătoare."},
+{t:2,q:"În structura clasică a psihicului, ce rol are ego-ul?",opts:["Reprezintă impulsurile și dorințele imediate","Reprezintă normele, interdicțiile și judecata morală","Mediază între dorințe, realitate și reguli sociale — ajută persoana să gândească, să amâne și să evalueze consecințe","Este sinonim cu egoismul"],c:2,why:"Multe intervenții psihodinamice în asistența socială urmăresc întărirea capacității ego-ului: tolerarea emoțiilor, luarea deciziilor, negocierea relațiilor. Id-ul ține de impulsuri, iar superego-ul de norme și vinovăție."},
+{t:2,q:"Ce afirmă teoria atașamentului?",opts:["Oamenii au nevoie de figuri de atașament care oferă siguranță, protecție și reglare emoțională — pe tot parcursul vieții, nu doar în copilărie","Atașamentul este relevant doar pentru copiii sub 3 ani","Adulții nu mai au nevoi de atașament","Atașamentul se referă la dependența de servicii sociale"],c:0,why:"În momente de amenințare, pierdere, boală sau stres, oamenii caută apropierea unei relații care le oferă siguranță. Payne arată că teoria, dezvoltată inițial pentru copii și îngrijitori, este relevantă pe tot parcursul vieții."},
+{t:2,q:"Ce este „baza securizantă” (secure base)?",opts:["Sediul central al serviciului social","O relație sau un context care oferă suficientă siguranță pentru ca persoana să poată explora lumea și să-și dezvolte autonomia","Locuința socială atribuită clientului","O tehnică de restructurare cognitivă"],c:1,why:"Baza securizantă permite explorarea și dezvoltarea, iar refugiul sigur permite revenirea la protecție când persoana se simte amenințată. Practicianul poate crea condiții funcțional asemănătoare: predictibilitate, respect, continuitate."},
+{t:2,q:"Ce înseamnă attunement (acordaj emoțional)?",opts:["Acordul scris semnat de client","A fi de acord cu orice comportament al clientului","Sensibilitatea practicianului la starea emoțională a clientului și răspunsul care calmează, validează și organizează experiența","O tehnică muzicală folosită în terapie"],c:2,why:"Nu înseamnă aprobarea oricărui comportament, ci înțelegerea emoției din spatele lui. Exemplu: la „Nu mă ajutați niciodată!”, răspunsul acordat este „Pare că vă simțiți abandonat și furios — să vedem ce a lipsit”."},
+{t:2,q:"Ce este mentalizarea?",opts:["Memorarea teoriilor psihodinamice","Capacitatea de a înțelege că oamenii au gânduri, emoții, intenții și perspective diferite de ale noastre","Un exercițiu de relaxare mentală","Diagnosticarea tulburărilor mintale"],c:1,why:"Mentalizarea ajută clientul să reflecteze asupra comportamentului propriu și al altora, prin întrebări de tipul: „Ce crezi că a simțit copilul tău în acel moment? Ce altă explicație ar putea exista?”"},
+{t:2,q:"Care este una dintre criticile majore aduse perspectivei psihodinamice?",opts:["Este prea simplă și superficială","Riscul de individualism: poate pune prea mult accent pe lumea internă și prea puțin pe sărăcie, discriminare, locuire sau politici sociale","Se concentrează exclusiv pe comportamente observabile","Nu acordă nicio importanță emoțiilor"],c:1,why:"Alte limite discutate de Payne: riscul de determinism (trecutul văzut ca destin), dificultatea testării empirice a conceptelor și presupunerile culturale occidentale ale modelelor clasice."},
+{t:2,q:"Cum poate fi folosită problematic teoria atașamentului, după Payne?",opts:["Dacă este aplicată doar adulților","Dacă blamează mama pentru dificultățile copilului, presupune un singur îngrijitor principal sau etichetează atașamentele nesigure ca patologice","Dacă este combinată cu alte teorii","Dacă este folosită în protecția copilului"],c:1,why:"Atașamentele nesigure pot fi adaptări la contexte dificile, nu patologii. Folosirea rigidă a teoriei în decizii legale sau ignorarea formelor colective de îngrijire sunt riscuri reale semnalate de Payne."},
+{t:2,q:"De ce este importantă încheierea (finalul) intervenției în practica psihodinamică?",opts:["Pentru că permite facturarea serviciilor","Pentru că multe persoane vulnerabile au experiențe de abandon sau pierdere, iar o încheiere bruscă poate reactiva aceste teme","Pentru că legea impune un număr fix de ședințe","Nu este importantă — relația se încheie de la sine"],c:1,why:"Faza de încheiere pregătește separarea, discută pierderea și consolidează autonomia și resursele clientului. Este o etapă de lucru, nu doar un moment administrativ."}
+];
+// Tema 3 CBT (12) + Tema 4 Criză/sarcină (13)
+const Q2 = [
+{t:3,q:"Care este ideea de bază a teoriilor cognitiv-comportamentale (CBT)?",opts:["Oamenii reacționează doar la evenimente obiective","Oamenii reacționează și la modul în care interpretează evenimentele: gândurile, credințele, emoțiile și comportamentele se influențează reciproc","Comportamentul este determinat exclusiv de copilărie","Problemele sociale sunt cauzate doar de structuri economice"],c:1,why:"CBT ajută clientul să observe gânduri și comportamente problematice, să le testeze, să le schimbe și să dezvolte strategii mai eficiente. Componenta comportamentală vizează comportamente observabile; cea cognitivă vizează gânduri, credințe și scheme."},
+{t:3,q:"Ce este condiționarea operantă?",opts:["Asocierea unui stimul cu o reacție emoțională","Modelarea comportamentului prin consecințe: recompense, pedepse, întăriri","Învățarea prin observarea unui model","Operarea pe baza unui contract scris"],c:1,why:"Exemplu: evitarea unei situații reduce anxietatea pe termen scurt și astfel întărește evitarea. Condiționarea respondentă (clasică), în schimb, asociază un stimul cu o reacție emoțională sau fiziologică."},
+{t:3,q:"Ce este întărirea (reinforcement)?",opts:["O pedeapsă care oprește comportamentul","O consecință care crește probabilitatea repetării unui comportament","Repetarea unei teorii până este memorată","Consolidarea relației terapeutice"],c:1,why:"Exemplu: lauda pentru participare crește implicarea. Extincția este procesul invers — un comportament scade când nu mai este întărit."},
+{t:3,q:"Ce este modelarea (modelling) în teoria învățării sociale?",opts:["Crearea unui model statistic al cazului","Învățarea unui comportament prin observarea și imitarea unui model","Modelarea plastilinei în terapia ocupațională","Modificarea structurii familiei"],c:1,why:"Oamenii învață observând — un copil poate învăța comunicarea agresivă din familie sau grup. În intervenție, practicianul poate demonstra un comportament util (ex. o conversație asertivă), exersat apoi prin joc de rol."},
+{t:3,q:"Ce este restructurarea cognitivă?",opts:["Reorganizarea serviciului social","Identificarea și schimbarea gândurilor nefolositoare sau nerealiste","Restructurarea bugetului familiei","Schimbarea diagnosticului medical"],c:1,why:"Exemplu: „Nu pot face nimic bine” devine „Am eșuat aici, dar pot încerca altă strategie”. Se folosesc jurnalul de gânduri și întrebările socratice pentru a testa credințele fără confruntare directă."},
+{t:3,q:"De ce este importantă măsurarea în CBT?",opts:["Pentru a factura corect ședințele","Pentru că evaluarea este parte din intervenție: se măsoară frecvența comportamentului, intensitatea emoției și progresul de la o întâlnire la alta","Pentru a compara clienții între ei","Pentru rapoartele statistice ale ministerului"],c:1,why:"O formulare CBT bună nu spune doar „clientul este anxios”, ci arată cum se menține anxietatea (ex.: anticipare a respingerii → evitare → izolare → confirmarea credinței). Intervenția vizează ruperea acestui ciclu."},
+{t:3,q:"În formularea de caz cu „cei patru P”, ce sunt factorii perpetuanți?",opts:["Vulnerabilitățile existente înainte de problemă","Elementele care au declanșat problema acum","Factorii care mențin problema, precum evitarea, lipsa de suport sau credințele rigide","Resursele care ajută persoana"],c:2,why:"Cei patru P: predispozanți (vulnerabilități anterioare), precipitanți (declanșatori), perpetuanți (ce menține problema) și protectivi (resurse: familie, abilități, motivație, servicii)."},
+{t:3,q:"Ce este expunerea graduală?",opts:["Prezentarea treptată a cazului în echipă","O tehnică de reducere a evitării și anxietății prin confruntarea progresivă cu situațiile temute","Expunerea publică a rezultatelor intervenției","Creșterea treptată a numărului de ședințe"],c:1,why:"Alte tehnici CBT frecvente: jurnal de gânduri, întrebări socratice, activare comportamentală (în depresie), training de abilități, asertivitate, relaxare/mindfulness, modelare și joc de rol, teme pentru acasă."},
+{t:3,q:"Ce aduce „al treilea val” (third wave) al CBT?",opts:["Renunțarea completă la componenta cognitivă","Abordări mai holistice: mindfulness, acceptare, valori, relația persoanei cu propriile gânduri, nu doar „corectarea” lor","Întoarcerea la psihanaliza clasică","Digitalizarea completă a terapiei"],c:1,why:"Această evoluție răspunde parțial criticii că CBT ar fi prea mecanică. Accentul se mută spre acceptare, reglare emoțională, credințe profunde și sensuri personale."},
+{t:3,q:"De ce este CBT atractivă pentru agențiile de asistență socială?",opts:["Pentru că nu necesită pregătire profesională","Pentru că este structurată, orientată spre obiective, relativ scurtă, ușor de evaluat și susținută de cercetare","Pentru că este cea mai ieftină formă de divertisment","Pentru că elimină nevoia de relație cu clientul"],c:1,why:"Atenție însă la critica lui Payne: fiind scurtă și măsurabilă, CBT poate fi preferată de instituții din motive de eficiență financiară, nu neapărat pentru că răspunde complet nevoilor clientului."},
+{t:3,q:"Care este critica principală adusă CBT din perspectiva asistenței sociale?",opts:["Este prea lentă și costisitoare","Poate reduce problema la gânduri și comportamente individuale, ignorând sărăcia, discriminarea, locuirea sau politicile sociale","Nu are niciun suport empiric","Se concentrează prea mult pe trecutul clientului"],c:1,why:"Alte limite: poate fi nepotrivită cultural (presupune valori individualiste — auto-monitorizare, verbalizarea emoțiilor) și poate fi asociată rigid cu practica bazată pe dovezi, ca și cum doar ce e măsurabil ar fi valoros."},
+{t:3,q:"Cum este de obicei aplicată CBT în asistența socială, spre deosebire de contextul clinic?",opts:["Într-o formă clinică pură, identică terapiei","Integrată cu management de caz, susținere practică, lucrul cu familia, sprijin pentru acces la resurse și advocacy","Doar în spitale de psihiatrie","Exclusiv online"],c:1,why:"În asistența socială, CBT este rar aplicată pur clinic. Ea se combină cu intervenții practice și de context, pentru că problemele clienților au și dimensiuni sociale, nu doar cognitive."},
+{t:4,q:"Ce este o criză, în teoria crizei?",opts:["Orice eveniment neplăcut din viața clientului","Momentul în care echilibrul persoanei este perturbat și strategiile obișnuite de coping nu mai funcționează","O boală psihică diagnosticabilă","Un conflict cu instituțiile statului"],c:1,why:"Criza nu este doar un eveniment dificil — este eșecul metodelor obișnuite de a face față. Elementele ei: stare de echilibru, eveniment periculos/stresor, factor precipitant, dezorganizare, punct de cotitură."},
+{t:4,q:"Ce este „punctul de cotitură” al crizei?",opts:["Momentul în care clientul renunță definitiv","Momentul în care criza poate duce fie la deteriorare, fie la dezvoltarea de noi resurse","Sfârșitul automat al crizei după 6 săptămâni","Momentul semnării contractului de servicii"],c:1,why:"Criza este și o oportunitate: intervenția bună poate transforma criza într-un moment de învățare și reorganizare, nu doar de pierdere."},
+{t:4,q:"Care sunt caracteristicile intervenției în criză?",opts:["Lungă, nedirectivă și centrată pe explorarea copilăriei","Scurtă, directivă, structurată, centrată pe prezent, practică și atentă la reacția emoțională intensă","Exclusiv medicamentoasă","Realizată doar de psihiatri"],c:1,why:"Intervenția în criză nu urmărește explorare de lungă durată. Practicianul poate ghida activ procesul, cu pași clari, priorități și plan imediat, recunoscând totodată intensitatea afectivă a clientului."},
+{t:4,q:"Ce trebuie să evalueze rapid asistentul social într-o situație de criză?",opts:["Istoricul complet al familiei pe trei generații","Ce s-a întâmplat, ce înseamnă evenimentul pentru client, riscul de suicid/violență/abuz, sprijinul disponibil și ce trebuie făcut în următoarele ore sau zile","Coeficientul de inteligență al clientului","Situația fiscală a clientului"],c:1,why:"Evaluarea în criză este rapidă și centrată pe siguranță: risc, semnificația evenimentului pentru client, strategii de coping care au funcționat în trecut și resurse instituționale necesare imediat."},
+{t:4,q:"Care este primul pas în modelul simplificat de intervenție în criză?",opts:["Stabilirea contactului și a siguranței","Semnarea unui contract detaliat","Analiza cauzelor structurale ale problemei","Trimiterea către alt serviciu"],c:0,why:"Ordinea contează: contact și siguranță → ascultarea și validarea emoțiilor → clarificarea problemei centrale → evaluarea riscului → resurse și sprijin → pași imediați → plan concret → follow-up."},
+{t:4,q:"Ce raport există între criză și traumă?",opts:["Sunt exact același lucru","Orice criză este automat o traumă","Nu orice criză este traumă, iar oamenii reacționează diferit la același eveniment; graba de a discuta detaliile traumatice poate fi dăunătoare","Trauma este întotdeauna mai ușoară decât criza"],c:2,why:"Ideile despre criză au influențat lucrul cu trauma, dar intervenția trebuie să respecte siguranța, ritmul și resursele persoanei. Sprijinul social este crucial."},
+{t:4,q:"Ce este o „sarcină” în modelul centrat pe sarcină?",opts:["O obligație impusă de instanță","Un pas concret pe care clientul, practicianul sau altă persoană îl face pentru a reduce problema țintă","Volumul de muncă al asistentului social","Un test psihologic"],c:1,why:"Exemple: clientul sună la serviciul de locuințe, asistentul social trimite o cerere, părintele notează situațiile de conflict. Sarcinile transformă problema într-un set de pași realizabili."},
+{t:4,q:"De unde pornește practica centrată pe sarcină?",opts:["De la problemele definite de client, transformate în sarcini concrete și realizabile","De la diagnosticul pus de psihiatru","De la obiectivele stabilite de instituție","De la teoriile inconștientului"],c:0,why:"Modelul este scurt, structurat, colaborativ și centrat pe prioritățile clientului. Aceasta îl deosebește de abordările în care problema este definită de expert sau de instituție."},
+{t:4,q:"Care este ordinea corectă a pașilor în practica centrată pe sarcină?",opts:["Implementare → identificarea problemelor → încheiere → obiective","Identificarea problemelor → alegerea problemelor țintă → stabilirea obiectivelor → planificarea sarcinilor → implementare → revizuire → încheiere","Stabilirea obiectivelor → identificarea problemelor → încheiere → implementare","Alegerea sarcinilor → identificarea problemelor → încheiere → revizuire"],c:1,why:"Procesul merge de la listarea dificultăților împreună cu clientul, prin alegerea priorităților abordabile și planificarea „cine face ce, până când”, la revizuire (ce a funcționat) și încheiere cu plan de menținere."},
+{t:4,q:"De ce sunt utile acordurile (contractele) în modelul centrat pe sarcină?",opts:["Pentru că au valoare juridică în instanță","Pentru că clarifică problema țintă, obiectivul, sarcinile, responsabilitățile, termenul și modul de revizuire","Pentru că obligă clientul să plătească serviciile","Pentru că înlocuiesc complet discuțiile cu clientul"],c:1,why:"Payne notează că termenul „contract” poate fi criticat ca formal sau rigid; în practică e mai util să vorbim de acorduri clare, care organizează colaborarea fără a o birocratiza."},
+{t:4,q:"Cum se leagă „rezolvarea de probleme” de modelul centrat pe sarcină?",opts:["Sunt teorii opuse și incompatibile","Rezolvarea de probleme este inerentă modelului centrat pe sarcină: problema este definită, împărțită în obiective realizabile și abordată prin acțiuni concrete","Rezolvarea de probleme se aplică doar în mediul corporativ","Modelul centrat pe sarcină interzice rezolvarea de probleme"],c:1,why:"Procesul de rezolvare de probleme: definirea problemei, separarea problemelor multiple, prioritizare, analiza cauzelor și resurselor, generarea alternativelor, alegerea strategiei, planificare, implementare, evaluare."},
+{t:4,q:"Un client spune: „Viața mea este un haos.” Ce face modelul centrat pe sarcină cu această formulare?",opts:["O acceptă ca atare și explorează sensul existențial al haosului","O transformă în probleme țintă concrete (chirie restantă, absenteism școlar, acte expirate) și le prioritizează","O trimite spre evaluare psihiatrică","O ignoră, fiind prea vagă"],c:1,why:"Transformarea unei situații copleșitoare într-o succesiune de decizii și acțiuni este esența abordării: prioritizare (risc de evacuare, siguranța copilului), apoi sarcini concrete cu termene."},
+{t:4,q:"Care este critica politică adusă de Payne modelelor scurte și măsurabile (criză, sarcină)?",opts:["Sunt prea scumpe pentru bugetele publice","Pot servi logici neoliberale: par ieftine și orientate spre rezultate, mutând responsabilitatea schimbării asupra clientului, în timp ce problemele sociale rămân neschimbate","Sunt prea lente pentru instituțiile moderne","Nu pot fi evaluate empiric"],c:1,why:"Alte limite: accent pe termen scurt (insuficient pentru sărăcie, dizabilitate, traumă), structură care poate deveni rigidă și riscul de a ignora cauzele structurale chiar când sarcinile sunt finalizate."}
+];
+// Tema 5 Sisteme/ecologic (12) + Tema 6 Umanism/existențialism (12)
+const Q3 = [
+{t:5,q:"Ce este un sistem, în teoria sistemelor?",opts:["O instituție a statului","Un ansamblu de elemente conectate și interdependente, care se influențează reciproc","Un program informatic de gestionare a cazurilor","O metodă de arhivare a dosarelor"],c:1,why:"Familia, școala, cartierul sau serviciul social sunt sisteme. O schimbare într-o parte poate produce efecte în alte părți: pierderea locului de muncă poate afecta veniturile, relația de cuplu, sănătatea mintală și parentingul."},
+{t:5,q:"Ce este „sistemul focal”?",opts:["Sistemul cel mai mare implicat în caz","Sistemul asupra căruia se concentrează intervenția — copilul, familia, grupul sau instituția, în funcție de obiectiv","Sistemul politic al țării","Sistemul nervos central"],c:1,why:"Sistemul focal depinde de obiectivul intervenției: pentru o problemă școlară, poate fi copilul, familia, școala sau relația dintre ele. Subsistemul este o parte a unui sistem mai mare; suprasistemul, sistemul mai larg."},
+{t:5,q:"Ce este homeostazia unui sistem?",opts:["Creșterea continuă a sistemului","Tendința sistemului de a-și păstra echilibrul — de exemplu, familia revine la vechile tipare chiar după intervenție","Dispariția treptată a sistemului","Temperatura optimă a locuinței"],c:1,why:"Homeostazia explică de ce schimbarea este dificilă: sistemele tind să revină la echilibrul cunoscut. Feedback-ul este informația care modifică funcționarea sistemului."},
+{t:5,q:"Care este diferența dintre un sistem deschis și unul închis?",opts:["Sistemul deschis funcționează doar ziua","Sistemul deschis schimbă informații și resurse cu mediul; cel închis are contact redus cu exteriorul","Sistemul închis este întotdeauna patologic","Nu există sisteme închise în realitate"],c:1,why:"Exemplu practic: o familie care folosește servicii și sprijin comunitar (deschisă) versus o familie izolată, controlată, neîncrezătoare (închisă). Granițele sunt limitele dintre sistem și mediu."},
+{t:5,q:"Pe ce se concentrează perspectiva ecologică în asistența socială?",opts:["Pe protecția mediului natural și reciclare","Pe potrivirea (fit) dintre persoană și mediu: cât de bine se potrivesc nevoile persoanei cu resursele, cerințele și oportunitățile mediului","Pe economia agricolă","Pe arhitectura clădirilor sociale"],c:1,why:"Payne clarifică: perspectiva ecologică din teoria sistemelor sociale se referă la relația persoană–mediu social, nu la ecologia naturii (aceea apare în teoriile eco/green). Exemplu de „fit”: problema unei persoane cu dizabilitate poate fi nepotrivirea cu un mediu inaccesibil."},
+{t:5,q:"Ce sunt stresorii de viață (life stressors) în modelul ecologic?",opts:["Doar evenimentele profesionale negative","Evenimente sau condiții care pun presiune pe persoană sau sistem: sărăcie, pierdere, boală, violență, șomaj, migrație, discriminare, schimbări de rol","Exclusiv traumele din copilărie","Conflictele cu asistentul social"],c:1,why:"Modelul vieții (life model) leagă persoana, mediul, stresul și adaptarea: problemele apar când există nepotrivire persoană–mediu, iar intervenția poate viza persoana, mediul sau relația dintre ele."},
+{t:5,q:"Cum înțelege perspectiva ecologică reziliența?",opts:["Ca o trăsătură pur individuală, înnăscută","Ca o capacitate care depinde și de relații, resurse, servicii, comunitate și oportunități, nu doar de calitățile persoanei","Ca sinonim pentru rezistența la ordinele instituției","Ca refuzul de a cere ajutor"],c:1,why:"Reziliența este capacitatea de a reveni sau de a continua să funcționezi în fața adversității — dar din perspectivă ecologică, ea este susținută de mediu, nu doar de individ."},
+{t:5,q:"La ce servește harta de rețea (analiza rețelei sociale) în practică?",opts:["La cartografierea geografică a cartierului","La identificarea cine oferă sprijin emoțional, practic sau informațional, ce relații sunt conflictuale, ce instituții sunt implicate și ce legături lipsesc","La monitorizarea GPS a clientului","La organizarea ședințelor de echipă"],c:1,why:"Sistemele se văd concret prin rețelele de relații. Harta permite acțiuni țintite: activarea unui sprijin ocazional, coordonare cu medicul, întâlnire comună cu școala, plan integrat cu serviciul social."},
+{t:5,q:"Ce spun ideile despre complexitate și haos pentru practica asistenței sociale?",opts:["Că orice intervenție are efecte perfect previzibile","Că practicianul trebuie să evite falsa certitudine: mici schimbări pot avea consecințe mari, efectele pot fi imprevizibile, iar intervenția cere ajustare continuă","Că nu are rost să intervii în sisteme complexe","Că doar matematicienii pot face asistență socială"],c:1,why:"Multe situații sociale nu pot fi reduse la cauze simple: multe sisteme interacționează și intervențiile pot produce efecte neintenționate. O intervenție bună rămâne flexibilă."},
+{t:5,q:"La ce niveluri poate interveni asistentul social din perspectivă sistemică?",opts:["Doar la nivel individual","Doar la nivelul politicilor publice","La mai multe niveluri: individ, familie, rețea, instituții, comunitate și politici","Doar acolo unde îl trimite instituția"],c:2,why:"Exemple: sprijin emoțional și abilități (individ), mediere (familie), conectare cu grupuri de sprijin (rețea), coordonare școală–sănătate–servicii (instituții), dezvoltarea resurselor locale (comunitate), advocacy (politici)."},
+{t:5,q:"Care este una dintre criticile principale aduse teoriei sistemelor?",opts:["Este prea precisă și prescriptivă","Explică multe, dar poate oferi puține indicații concrete despre ce trebuie făcut, iar conceptele de echilibru și adaptare pot favoriza menținerea status quo-ului","Se ocupă exclusiv de individ, ignorând mediul","Respinge lucrul cu familiile"],c:1,why:"Alte limite: holism fără focus (dacă totul e conectat cu totul, se pierde prioritatea) și problema consimțământului — mobilizarea mai multor instituții fără acordul real al clientului poate fi trăită ca opresivă."},
+{t:5,q:"De ce este importantă obținerea consimțământului real în intervențiile sistemice?",opts:["Doar pentru protecția juridică a instituției","Pentru că intervenția implică mai multe persoane și instituții, iar fără consimțământ clientul poate simți că sistemul se mobilizează împotriva lui","Nu este importantă dacă scopul este bun","Pentru a reduce costurile intervenției"],c:1,why:"Aceasta este una dintre criticile etice ale abordării sistemice: coordonarea între servicii poate deveni opresiune ascunsă dacă clientul nu controlează procesul."},
+{t:6,q:"Ce pun în centru abordările umaniste în asistența socială?",opts:["Diagnosticul și deficitele clientului","Persoana întreagă: demnitatea, valoarea, potențialul de dezvoltare, autonomia și relațiile autentice","Procedurile administrative corecte","Recompensele și pedepsele"],c:1,why:"Umanismul susține că oamenii nu trebuie reduși la diagnostice, deficite sau dosare. Clientul este subiect al propriei vieți, capabil de sens, alegere și participare."},
+{t:6,q:"Care sunt cele trei atitudini centrale ale practicii centrate pe persoană (Carl Rogers)?",opts:["Directivitate, evaluare, control","Empatie, congruență (autenticitate) și considerație pozitivă necondiționată","Neutralitate, distanță, obiectivitate","Confruntare, interpretare, prescripție"],c:1,why:"Empatia înseamnă înțelegerea experienței clientului din perspectiva lui; congruența — practicianul este real și sincer; considerația pozitivă necondiționată — acceptarea valorii persoanei chiar când comportamentul este problematic."},
+{t:6,q:"Considerația pozitivă necondiționată înseamnă că practicianul...",opts:["aprobă orice comportament al clientului","acceptă valoarea persoanei, separând persoana de acțiunile ei — poate valida persoana și totodată aborda riscuri sau comportamente dăunătoare","evită orice discuție despre comportamente problematice","renunță la limitele profesionale"],c:1,why:"Atitudinile rogersiene nu înseamnă lipsă de limite. Un asistent social poate respecta profund persoana și, în același timp, poate interveni ferm asupra riscurilor."},
+{t:6,q:"Ce este autoactualizarea (self-actualization)?",opts:["Actualizarea datelor din dosarul clientului","Tendința persoanei de a-și dezvolta potențialul — legată de autonomie, încredere, participare și acces la oportunități","Un software de management de caz","Promovarea în funcție a practicianului"],c:1,why:"În asistența socială, autoactualizarea se sprijină prin dezvoltarea abilităților, clarificarea valorilor și crearea de oportunități reale de participare."},
+{t:6,q:"Ce teme centrale aduce existențialismul în asistența socială?",opts:["Condiționarea și întărirea comportamentelor","Libertate, alegere, responsabilitate, anxietate, sens, moarte, izolare, alienare și autenticitate","Structura organizațională a serviciilor","Analiza tranzacțiilor financiare"],c:1,why:"Aceste teme apar în situații precum boală gravă, îmbătrânire, doliu, pierderea rolului social, șomaj, migrație, detenție sau criză spirituală."},
+{t:6,q:"Ce este alienarea, în sens existențialist?",opts:["Mutarea clientului în alt oraș","Sentimentul de a fi rupt de sine, de ceilalți, de comunitate sau de sensul propriei vieți","Un diagnostic psihiatric obligatoriu","Refuzul de a semna documente"],c:1,why:"Asistentul social poate ajuta prin reconstruirea legăturilor, sprijin pentru participare și crearea unui spațiu în care persoana poate vorbi despre sens, pierdere și identitate."},
+{t:6,q:"Cum este înțeleasă spiritualitatea la Payne?",opts:["Ca sinonim strict pentru religie organizată","Mai larg decât religia: căutarea umană a înțelesului și scopului în viață — poate include credință, valori profunde, relația cu natura, comunitate, ritualuri, speranță","Ca o problemă care trebuie corectată prin terapie","Ca un subiect interzis în serviciile publice"],c:1,why:"Pentru mulți oameni, sensul, suferința și speranța sunt legate de credințe spirituale. Spiritualitatea a revenit în atenție și sub presiunea diversității culturale și a criticii materialismului."},
+{t:6,q:"Cum trebuie să procedeze asistentul social în privința spiritualității clientului?",opts:["Să impună propriile credințe, dacă sunt majoritare","Să evite complet subiectul, fiind neprofesional","Să nu impună propriile credințe, dar nici să nu ignore credințele clientului: să întrebe cu respect și să includă resursele spirituale dacă clientul le consideră importante","Să recomande clientului să renunțe la credințe"],c:2,why:"Payne observă tensiunea dintre serviciile publice seculare și nevoile spirituale: secularismul poate părea neutru, dar pentru persoane religioase poate fi perceput ca respingere a unei părți centrale din identitate."},
+{t:6,q:"Ce aduce fenomenologia în practica asistenței sociale?",opts:["Măsurarea obiectivă a fenomenelor sociale","Atenția la sensul pe care clientul îl atribuie experiențelor, nu doar la faptele obiective","Clasificarea fenomenelor meteorologice","Un protocol standard de evaluare"],c:1,why:"Exemplu: două persoane pierd același tip de loc de muncă — pentru una e dificultate financiară temporară, pentru alta e pierderea identității și rușine. Intervenția trebuie să țină cont de această diferență de sens."},
+{t:6,q:"În analiza tranzacțională, care sunt cele trei stări ale eului?",opts:["Id, Ego, Superego","Părinte, Adult, Copil","Victimă, Salvator, Persecutor","Conștient, Preconștient, Inconștient"],c:1,why:"Părinte = norme, reguli, critici, grijă; Adult = rațiune, evaluare prezentă, decizie realistă; Copil = emoții, spontaneitate, frică, vulnerabilitate. „Scripturile” și „jocurile” sunt tipare repetitive de relație."},
+{t:6,q:"Care este legătura dintre abordările umaniste și valorile asistenței sociale?",opts:["Nu există nicio legătură","Umanismul nu este doar o tehnică, ci o orientare generală a profesiei: demnitate, drepturi ale omului, respect, participare, autodeterminare","Umanismul contrazice valorile profesiei","Valorile profesiei sunt exclusiv juridice"],c:1,why:"Profesia are la bază respectul pentru demnitatea umană și capacitatea oamenilor de a se dezvolta — exact accentele umanismului. De aceea Payne notează că valorile asistenței sociale sunt, în esență, umaniste."},
+{t:6,q:"Care sunt limitele principale ale abordărilor umanist-existențialiste?",opts:["Sunt prea structurate și rigide","Pot fi vagi, greu de măsurat și prea individualiste dacă ignoră sărăcia, discriminarea și constrângerile instituționale","Se bazează excesiv pe medicamente","Resping complet relația cu clientul"],c:1,why:"Criticii spun că umanismul vorbește despre sens și autenticitate, dar oferă mai puține instrumente concrete decât CBT sau modelul centrat pe sarcină. Relațiile empatice sunt necesare, dar nu suficiente."}
+];
+// Tema 7 Empowerment/advocacy (13) + Tema 8 Dezvoltare comunitară (12)
+const Q4 = [
+{t:7,q:"De ce obiectiv mai larg leagă Payne empowermentul și advocacy?",opts:["De eficiența administrativă","De justiția socială — ele apar când clienții sau grupurile sunt blocate de inegalități, instituții, discriminare sau absența puterii de decizie","De reducerea costurilor serviciilor","De digitalizarea serviciilor sociale"],c:1,why:"Advocacy urmărește reprezentarea și susținerea intereselor persoanelor dezavantajate în fața puterii; empowermentul urmărește creșterea capacității oamenilor de a decide și acționa asupra propriei vieți."},
+{t:7,q:"Care este diferența dintre fairness (corectitudine) și justice (justiție), în discuția despre justiție socială?",opts:["Sunt termeni perfect interschimbabili","Fairness ține de calitatea relațiilor dintre persoane (a fi tratat echitabil în interacțiuni); justice ține de instituții, proceduri și structuri sociale","Fairness se aplică doar în sport","Justice se referă doar la tribunale"],c:1,why:"Distincția contează practic: un asistent social poate trata clientul cu respect (fairness), dar clientul poate continua să fie nedreptățit de sistem (lipsă de justice instituțională)."},
+{t:7,q:"Ce este advocacy?",opts:["Profesarea avocaturii în instanță","Susținerea intereselor, drepturilor sau nevoilor unei persoane sau ale unui grup în fața unor persoane, instituții sau sisteme care au putere","Publicitatea serviciilor sociale","Un tip de terapie de grup"],c:1,why:"Poate însemna: a informa clientul despre drepturi, a-l ajuta să vorbească pentru sine, a-l reprezenta când nu poate, a negocia cu instituții, a contesta decizii sau a susține schimbări de politici."},
+{t:7,q:"Ce este case advocacy?",opts:["Advocacy pentru schimbarea legislației naționale","Advocacy pentru drepturile și nevoile unei persoane sau familii — de exemplu, contestarea unei decizii privind beneficiile sociale","Advocacy pentru o cauză de grup","Un dosar juridic penal"],c:1,why:"Tipologia include: case advocacy (o persoană/familie), cause advocacy (un grup sau o cauză), policy advocacy (influențarea politicilor), self-advocacy (clientul vorbește pentru sine) și independent advocacy (susținător separat de serviciul care decide)."},
+{t:7,q:"Ce este self-advocacy?",opts:["Autopromovarea profesională a asistentului social","Situația în care clientul vorbește pentru sine și își cere drepturile — de exemplu, o persoană cu dizabilitate într-o întâlnire oficială","Un tip de auto-terapie","Advocacy realizată prin rețele sociale"],c:1,why:"Ideal, susținerea trebuie să crească participarea clientului, nu să o înlocuiască. Advocacy nu trebuie să reducă vocea clientului — acesta este riscul paternalismului."},
+{t:7,q:"Care este ideea esențială a lui Payne despre putere în empowerment?",opts:["Puterea poate fi pur și simplu dăruită clienților de către practicieni","Puterea nu poate fi pur și simplu „dată”; practicienii pot crea condiții pentru ca oamenii să o ia și să o folosească","Puterea aparține exclusiv instituțiilor","Clienții nu pot avea niciodată putere reală"],c:1,why:"Empowermentul presupune reducerea barierelor, acces la informație, dezvoltarea încrederii și abilităților, participare la decizii și transfer real de control — nu un cadou unilateral."},
+{t:7,q:"Care dintre următoarele este o barieră instituțională în calea empowermentului?",opts:["Frica și rușinea clientului","Violența și controlul familial","Procedurile greu de înțeles, birocrația și refuzurile","Lipsa de încredere în sine"],c:2,why:"Tipologia barierelor: personale (frică, rușine, traumă), relaționale (dependență, control familial), instituționale (birocrație), sociale (sărăcie, rasism, stigmatizare), politice (politici restrictive) și informaționale (clientul nu-și cunoaște opțiunile)."},
+{t:7,q:"Ce urmărește normalizarea, în contextul serviciilor pentru persoane cu dizabilități?",opts:["Ca toți oamenii să devină identici","Ca persoanele care trăiesc în instituții sau contexte de îngrijire să aibă condiții de viață cât mai apropiate de cele considerate valoroase în societate","Normarea timpului de lucru al personalului","Standardizarea formularelor"],c:1,why:"Ideea complementară — valorizarea rolurilor sociale — spune că oamenii sunt tratați mai bine când pot ocupa roluri valorizate: vecin, coleg, lucrător, cetățean. Nu e suficientă îngrijirea; trebuie susținută participarea."},
+{t:7,q:"În tipologia formelor de empowerment (prezentată de Payne după Dominelli), ce este empowermentul „tokenistic” (superficial)?",opts:["Cea mai profundă formă de schimbare structurală","Se afirmă că oamenii sunt consultați, dar nu se schimbă nimic — participare simbolică","Un program de vouchere pentru clienți","Empowerment realizat prin jetoane de recompensă"],c:1,why:"Tipologia merge de la superficial/tokenistic și birocratic, prin consumerist (clientul ca „consumator”) și interpersonal, până la structural și emancipator (combină schimbarea personală cu cea structurală). Nu toate formele sunt egale."},
+{t:7,q:"Ce înseamnă cooptarea neoliberală a empowermentului?",opts:["Finanțarea europeană a proiectelor de empowerment","Reducerea empowermentului la „descurcă-te singur”: responsabilitatea pentru problemele sociale este mutată asupra individului, în timp ce sistemul rămâne neschimbat","Angajarea clienților în instituții publice","Traducerea conceptului în limba română"],c:1,why:"Empowermentul e un cuvânt atractiv, dar poate însemna lucruri foarte diferite — de la alegere de consumator până la schimbare structurală. Sensul slab, decorativ, servește retragerii responsabilității publice."},
+{t:7,q:"Care este dilema instituțională a advocacy-ului în asistența socială?",opts:["Advocacy costă prea mult","Asistenții sociali sunt adesea angajați ai statului sau ai instituțiilor care aplică reguli — pot ei susține clientul împotriva sistemului din care fac parte?","Clienții refuză întotdeauna advocacy","Advocacy este interzisă prin lege"],c:1,why:"Payne arată că aceasta este o tensiune reală a profesiei: rolul de sprijin al clientului poate intra în conflict cu rolul de control, evaluare sau protecție publică al instituției angajatoare."},
+{t:7,q:"De ce trebuie gândit empowermentul și colectiv, nu doar individual?",opts:["Pentru că legea o cere","Pentru că, într-un context de lipsuri, o persoană care câștigă resurse poate intra în competiție cu alți oameni la fel de vulnerabili","Pentru că individul nu contează","Pentru că grupurile sunt mai ușor de administrat"],c:1,why:"Empowermentul individual într-un sistem cu resurse insuficiente poate redistribui lipsurile, nu puterea. De aceea perspectiva colectivă și structurală rămâne esențială."},
+{t:7,q:"Când devine advocacy paternalist?",opts:["Când clientul câștigă procesul","Când practicianul vorbește în locul clientului fără controlul clientului, reproducând relațiile de putere pe care voia să le combată","Când se folosesc documente scrise","Când advocacy durează mai mult de o lună"],c:1,why:"Întrebarea „cine definește interesul clientului?” este centrală: clientul, familia, instituția și practicianul pot avea viziuni diferite despre ce este „bine”. Susținerea trebuie să crească vocea clientului, nu să o înlocuiască."},
+{t:8,q:"Ce mutare de accent propune dezvoltarea socială și comunitară?",opts:["De la comunitate la individ","De la intervenția psihologică asupra individului la intervenția socială, educațională și colectivă","De la servicii publice la servicii private","De la practică la teorie pură"],c:1,why:"Scopul este ca oamenii cu interese, nevoi sau probleme comune să se organizeze, să identifice preocupări împărtășite și să acționeze împreună — activarea resurselor colective și participarea."},
+{t:8,q:"Ce este „macro practice”?",opts:["Practica cu grupuri foarte mari de clienți individuali","Termen mai ales american pentru practica orientată spre politici, organizații, comunități și schimbare la nivel larg","O tehnică de fotografie folosită în evaluare","Managementul financiar al agențiilor"],c:1,why:"Payne aduce împreună tradiții înrudite dar distincte: macro practice, community work (organizarea comunității), social development, community development, social pedagogy și community social work."},
+{t:8,q:"Ce este pedagogia socială (social pedagogy)?",opts:["Predarea asistenței sociale la universitate","O tradiție europeană care vede asistența socială ca educație socială: cum învață oamenii să trăiască, să participe și să se dezvolte în relații și comunitate","Un sistem de note pentru clienți","Pedagogia aplicată exclusiv în școli"],c:1,why:"Este relevantă mai ales în lucrul cu copii, tineri, centre rezidențiale și educație informală. Accentul cade pe viața cotidiană, relații, participare și dezvoltare, nu doar pe rezolvarea unei probleme."},
+{t:8,q:"Ce leagă „social development” (dezvoltarea socială)?",opts:["Dezvoltarea rețelelor de socializare online","Progresul social de dezvoltarea economică — ideea că dezvoltarea economică nu este suficientă dacă nu produce și progres social","Dezvoltarea carierei asistenților sociali","Construcția de clădiri sociale"],c:1,why:"Este o practică importantă mai ales în țările cu resurse reduse: reducerea sărăciei, incluziune, educație, sănătate și consolidarea capacității și instituțiilor comunitare (perspectiva dezvoltată de Midgley)."},
+{t:8,q:"Ce este capitalul social?",opts:["Banii investiți în acțiuni la bursă","Rețelele, relațiile, încrederea și normele care sprijină cooperarea între oameni","Bugetul anual al serviciului social","Proprietățile imobiliare ale comunității"],c:1,why:"Exemplu: un grup de vecini care organizează sprijin reciproc. Capitalul social este o resursă colectivă pe care lucrul comunitar o poate dezvolta și mobiliza."},
+{t:8,q:"Ce este capacity-building?",opts:["Construirea de clădiri pentru servicii sociale","Dezvoltarea abilităților și resurselor comunității pentru participare eficientă — de exemplu, training pentru lideri locali","Creșterea capacității de cazare a centrelor rezidențiale","Mărirea echipei de asistenți sociali"],c:1,why:"Alte concepte-cheie ale temei: activare (mobilizarea persoanelor retrase), incluziune/excluziune socială, participare, mutual aid (sprijin reciproc) și voluntariat."},
+{t:8,q:"Ce este excluziunea socială?",opts:["Excluderea unui membru dintr-un grup de suport","Marginalizarea oamenilor de la resurse, drepturi și participare — de exemplu, o comunitate fără transport, servicii sau reprezentare","Interzicerea accesului în cluburi private","Excluderea din evidențele fiscale"],c:1,why:"Incluziunea socială este procesul invers: crearea oportunităților pentru grupuri marginalizate de a participa. Acestea sunt concepte centrale ale dezvoltării comunitare."},
+{t:8,q:"Care dintre următoarele este un tip de comunitate în lucrul comunitar?",opts:["Doar comunitatea geografică (cartier, sat)","Comunități geografice, de interes, de identitate și de nevoie","Doar comunitățile religioase","Doar comunitățile online"],c:1,why:"Exemple: cartier/sat (geografică), părinți ai copiilor cu dizabilități sau chiriași (de interes), grup etnic/cultural (de identitate), persoane afectate de lipsa locuinței (de nevoie)."},
+{t:8,q:"Care este primul pas în procesul de lucru comunitar?",opts:["Organizarea unui protest","Cunoașterea comunității și identificarea problemelor percepute de membrii ei","Solicitarea de fonduri europene","Angajarea unui consultant extern"],c:1,why:"Procesul continuă cu: cartografierea resurselor, construirea încrederii, identificarea liderilor, obiective comune, organizarea acțiunii colective, negocierea cu instituții, evaluare și consolidarea capacității de a continua."},
+{t:8,q:"Ce este community social work?",opts:["Munca voluntară a comunității","Organizarea serviciilor sociale în jurul comunităților locale și al nevoilor identificate local, cu participarea oamenilor la definirea serviciilor","Asistența socială practicată doar în mediul rural","Serviciile sociale private"],c:1,why:"Întrebările ei: care sunt nevoile reale ale comunității, ce resurse există local, cum pot serviciile fi mai aproape de oameni și cum pot fi mobilizate voluntariatul și sprijinul reciproc."},
+{t:8,q:"Ce risc semnalează Payne în privința antreprenoriatului social?",opts:["Este întotdeauna ilegal","Poate importa logici de piață într-un domeniu care are valori de solidaritate și drepturi","Produce prea mult profit pentru comunitate","Este imposibil de finanțat"],c:1,why:"Antreprenoriatul social (inovație socială, organizații hibride, sustenabilitate financiară) poate fi util, dar trebuie privit critic atunci când transformă drepturile în produse și beneficiarii în consumatori."},
+{t:8,q:"Care este una dintre criticile importante ale lucrului comunitar?",opts:["Comunitățile sunt întotdeauna armonioase, deci nu e nevoie de intervenție","Riscul de romantizare a comunității: comunitatea nu este mereu solidară — poate include conflicte, excluderi, ierarhii și discriminare","Comunitățile nu pot fi studiate științific","Lucrul comunitar este prea ieftin"],c:1,why:"Alte limite: participarea controlată de instituții (care păstrează deciziile), diferența politică între coeziune socială (integrare în ordinea existentă) și schimbare socială, plus riscul ca statul să-și justifice retragerea resurselor promovând voluntariatul."}
+];
+
+const QUESTIONS = [...Q1, ...Q2, ...Q3, ...Q4];
+const TEME = {
+  1:"Tema 1 — Relația dintre teorie și practică",
+  2:"Tema 2 — Perspective psihodinamice",
+  3:"Tema 3 — Teorii cognitiv-comportamentale",
+  4:"Tema 4 — Rezolvare de probleme, criză și modele centrate pe sarcină",
+  5:"Tema 5 — Sistemele și perspectiva ecologică",
+  6:"Tema 6 — Umanism și existențialism",
+  7:"Tema 7 — Autonomizare, empowerment și advocacy",
+  8:"Tema 8 — Dezvoltare socială și comunitară",
+};
+const LS_KEY = "grile-payne-v1";
+
+let order = [], pos = 0, score = 0, answered = false;
+let results = []; // {idx, pickedCorrect}
+let perm = []; // display order of options for current question
+
+const $ = id => document.getElementById(id);
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+/* ---------- start screen ---------- */
+function buildTemaPick(){
+  const box = $("temaPick");
+  Object.entries(TEME).forEach(([num, name])=>{
+    const n = QUESTIONS.filter(q=>q.t==num).length;
+    const lab = document.createElement("label");
+    lab.innerHTML = `<input type="checkbox" value="${num}" checked> <span>${name} <span style="color:var(--muted)">(${n} întrebări)</span></span>`;
+    box.appendChild(lab);
+  });
+}
+function selectedTeme(){
+  return [...document.querySelectorAll("#temaPick input:checked")].map(i=>+i.value);
+}
+
+/* ---------- persistence ---------- */
+function saveState(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify({order, pos, score, results})); }catch(e){}
+}
+function loadState(){
+  try{ return JSON.parse(localStorage.getItem(LS_KEY)); }catch(e){ return null; }
+}
+function clearState(){ try{ localStorage.removeItem(LS_KEY); }catch(e){} }
+
+/* ---------- quiz flow ---------- */
+function startQuiz(indices){
+  order = shuffle(indices.slice());
+  pos = 0; score = 0; results = [];
+  $("startScreen").classList.add("hidden");
+  $("endScreen").classList.add("hidden");
+  $("quizScreen").classList.remove("hidden");
+  showQuestion();
+  saveState();
+}
+
+function showQuestion(){
+  answered = false;
+  const q = QUESTIONS[order[pos]];
+  $("qCount").textContent = `Întrebarea ${pos+1} din ${order.length}`;
+  $("scoreLive").textContent = `Corecte: ${score}`;
+  $("pfill").style.width = (pos/order.length*100)+"%";
+  $("temaTag").textContent = TEME[q.t];
+  $("qText").textContent = q.q;
+  const box = $("opts"); box.innerHTML = "";
+  perm = shuffle([0,1,2,3]); // random display order so the correct answer moves around
+  perm.forEach((origIdx, dispIdx)=>{
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = `<span class="key">${dispIdx+1}</span>${q.opts[origIdx]}`;
+    b.addEventListener("click", ()=>answer(origIdx));
+    box.appendChild(b);
+  });
+  const fb = $("feedback"); fb.className = "feedback";
+  $("btnNext").classList.add("hidden");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function answer(i){
+  if(answered) return;
+  answered = true;
+  const q = QUESTIONS[order[pos]];
+  const good = i === q.c;
+  if(good) score++;
+  results.push({idx:order[pos], ok:good});
+  const buttons = [...document.querySelectorAll("#opts .opt")];
+  buttons.forEach((b,dispIdx)=>{
+    b.disabled = true;
+    const origIdx = perm[dispIdx];
+    if(origIdx===q.c) b.classList.add("correct");
+    if(origIdx===i && !good) b.classList.add("wrong");
+  });
+  const fb = $("feedback");
+  fb.className = "feedback " + (good ? "ok" : "bad");
+  $("fbTitle").textContent = good ? "✔ Corect!" : "✘ Nu chiar.";
+  $("fbCorrect").innerHTML = good ? "" :
+    `<strong>Răspunsul corect:</strong> ${q.opts[q.c]}`;
+  $("fbCtx").textContent = q.why;
+  $("scoreLive").textContent = `Corecte: ${score}`;
+  $("btnNext").classList.remove("hidden");
+  $("btnNext").textContent = pos+1 < order.length ? "Următoarea întrebare →" : "Vezi rezultatul →";
+  $("btnNext").focus();
+  saveState();
+}
+
+function next(){
+  if(!answered) return;
+  pos++;
+  if(pos >= order.length){ endQuiz(); } else { showQuestion(); saveState(); }
+}
+
+function endQuiz(){
+  clearState();
+  $("quizScreen").classList.add("hidden");
+  $("endScreen").classList.remove("hidden");
+  const pct = Math.round(score/order.length*100);
+  $("finalScore").textContent = `${score} / ${order.length} (${pct}%)`;
+  $("finalMsg").textContent =
+    pct >= 90 ? "Excelent — stăpânești materia!" :
+    pct >= 75 ? "Foarte bine — mai revizuiește punctele slabe." :
+    pct >= 50 ? "Ești pe drum. Reia temele cu scoruri mici, fără grabă." :
+    "Un început bun — reia ghidul de studiu pe teme și revino la grile.";
+  // per-tema breakdown
+  const byTema = {};
+  results.forEach(r=>{
+    const t = QUESTIONS[r.idx].t;
+    byTema[t] = byTema[t] || {ok:0, n:0};
+    byTema[t].n++; if(r.ok) byTema[t].ok++;
+  });
+  const ts = $("temaScores"); ts.innerHTML = "";
+  Object.keys(byTema).sort((a,b)=>a-b).forEach(t=>{
+    const d = document.createElement("div");
+    d.innerHTML = `<span>${TEME[t]}</span><strong>${byTema[t].ok}/${byTema[t].n}</strong>`;
+    ts.appendChild(d);
+  });
+  $("btnRetryWrong").style.display = results.some(r=>!r.ok) ? "" : "none";
+}
+
+/* ---------- events ---------- */
+$("btnStart").addEventListener("click", ()=>{
+  const teme = selectedTeme();
+  if(!teme.length){ alert("Alege cel puțin o temă."); return; }
+  const idx = QUESTIONS.map((q,i)=>teme.includes(q.t)?i:-1).filter(i=>i>=0);
+  startQuiz(idx);
+});
+$("btnAll").addEventListener("click", ()=>{
+  document.querySelectorAll("#temaPick input").forEach(i=>i.checked=true);
+});
+$("btnNext").addEventListener("click", next);
+$("btnQuit").addEventListener("click", ()=>{
+  saveState();
+  $("quizScreen").classList.add("hidden");
+  $("startScreen").classList.remove("hidden");
+  showResumeNote();
+});
+$("btnRestart").addEventListener("click", ()=>{
+  $("endScreen").classList.add("hidden");
+  $("startScreen").classList.remove("hidden");
+  showResumeNote();
+});
+$("btnRetryWrong").addEventListener("click", ()=>{
+  const wrong = results.filter(r=>!r.ok).map(r=>r.idx);
+  if(wrong.length) startQuiz(wrong);
+});
+document.addEventListener("keydown", e=>{
+  if($("quizScreen").classList.contains("hidden")) return;
+  if(["1","2","3","4"].includes(e.key) && !answered){
+    const b = document.querySelectorAll("#opts .opt")[+e.key-1];
+    if(b) b.click();
+  } else if(e.key==="Enter" && answered){
+    next();
+  }
+});
+
+/* ---------- resume ---------- */
+function showResumeNote(){
+  const s = loadState();
+  const note = $("resumeNote");
+  if(s && s.order && s.pos < s.order.length && s.pos > 0){
+    note.classList.remove("hidden");
+    note.innerHTML = `Ai o sesiune neterminată (întrebarea ${s.pos+1} din ${s.order.length}, ${s.score} corecte). <button class="btn secondary" style="padding:6px 14px; margin-left:8px;" id="btnResume">Continuă sesiunea</button>`;
+    $("btnResume").addEventListener("click", ()=>{
+      order = s.order; pos = s.pos; score = s.score; results = s.results || [];
+      $("startScreen").classList.add("hidden");
+      $("quizScreen").classList.remove("hidden");
+      showQuestion();
+    });
+  } else {
+    note.classList.add("hidden");
+  }
+}
+
+buildTemaPick();
+showResumeNote();
+</script>
+</body>
+</html>
